@@ -249,6 +249,24 @@ contract CoinsTest is Test {
         assertEq(coins.allowance(deployer, bob, coinId), 0);
     }
 
+    function test_TransferFrom_ExternalToken() public {
+        Token externalToken = Token(address(uint160(coinId)));
+
+        uint256 transferAmount = 250 * 1e18;
+
+        // Approve bob to transfer on behalf of deployer
+        vm.prank(deployer);
+        externalToken.approve(bob, transferAmount);
+
+        // Bob transfers tokens from deployer to alice
+        vm.prank(bob);
+        externalToken.transferFrom(deployer, alice, transferAmount);
+
+        assertEq(coins.balanceOf(deployer, coinId), INITIAL_SUPPLY - transferAmount);
+        assertEq(coins.balanceOf(alice, coinId), transferAmount);
+        assertEq(coins.allowance(deployer, bob, coinId), 0);
+    }
+
     function test_RevertWhen_InsufficientAllowance() public {
         // Bob tries to transfer tokens without approval
         vm.prank(bob);
